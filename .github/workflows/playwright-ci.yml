@@ -1,0 +1,70 @@
+name: QA Shop - Playwright CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  ui-tests:
+    name: Run Playwright UI Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            automation/package-lock.json
+
+      - name: Install QA Shop dependencies
+        run: npm ci
+
+      - name: Start QA Shop
+        run: |
+          npm start > qa-shop.log 2>&1 &
+          echo $! > qa-shop.pid
+
+      - name: Wait for QA Shop
+        run: |
+          for i in {1..30}; do
+            if curl -fsS http://localhost:4000/api/health > /dev/null; then
+              echo "QA Shop is ready!"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "QA Shop failed to start"
+          cat qa-shop.log
+          exit 1
+
+      - name: Install automation dependencies
+        working-directory: automation
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        working-directory: automation
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright tests
+        working-directory: automation
+        run: npx playwright test
+
+      - name: Upload Playwright report and test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-test-results
+          path: |
+            automation/playwright-report/
+            automation/test-results/
+            qa-shop.log
+          retention-days: 14
