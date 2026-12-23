@@ -25,4 +25,42 @@ test.describe('Authentication', () => {
         ).toBeVisible();
     });
 
+
+test('should not log in with an incorrect password', async ({ page }) => {
+    const loginPage = new LoginPage(page);
+
+    await loginPage.navigateToHome();
+    await loginPage.open();
+
+    await loginPage.login('testuser', 'WrongPassword123');
+
+    // User should remain unauthenticated
+    await expect(
+        page.getByTestId('login-username-input')
+    ).toBeVisible();
+
+    await expect(
+        page.getByTestId('nav-orders-link')
+    ).not.toBeVisible();
+});
+
+test('should not submit login with empty credentials', async ({ page }) => {
+    const loginPage = new LoginPage(page);
+
+    await loginPage.navigateToHome();
+    await loginPage.open();
+
+    await page.getByTestId('login-submit-btn').click();
+
+    // Login form should remain visible
+    await expect(
+        page.getByTestId('login-username-input')
+    ).toBeVisible();
+
+    await expect(
+        page.getByTestId('nav-orders-link')
+    ).not.toBeVisible();
+});
+
+
 });
