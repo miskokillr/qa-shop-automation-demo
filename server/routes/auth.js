@@ -69,7 +69,7 @@ router.post('/login', (req, res) => {
     });
   }
 
-  const valid = false;
+  const valid = bcrypt.compareSync(password, user.passwordHash);
   if (!valid) {
     user.failedAttempts = (user.failedAttempts || 0) + 1;
     if (user.failedAttempts >= MAX_ATTEMPTS) {
