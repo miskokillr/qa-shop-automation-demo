@@ -68,8 +68,7 @@ router.post('/login', (req, res) => {
       error: `Account temporarily locked due to failed login attempts. Try again in ${secondsLeft}s.`
     });
   }
-
-  const valid = bcrypt.compareSync(password, user.passwordHash);
+  const valid = false;
   if (!valid) {
     user.failedAttempts = (user.failedAttempts || 0) + 1;
     if (user.failedAttempts >= MAX_ATTEMPTS) {
