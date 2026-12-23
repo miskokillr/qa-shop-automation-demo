@@ -21,7 +21,7 @@ test.describe('Shopping Cart', () => {
         );
     });
 
-    test('should add a product to the shopping cart', async ({ page }) => {
+    test('Should add a product to the shopping cart', async ({ page }) => {
         const productsPage = new ProductsPage(page);
         const cartPage = new CartPage(page);
 
